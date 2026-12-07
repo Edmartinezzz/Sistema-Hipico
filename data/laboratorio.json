@@ -149,76 +149,86 @@
    "Nuevo top3": 10,
    "Actual 1er": 5,
    "Actual top3": 8
+  },
+  {
+   "Fecha": "2026-12-06",
+   "Hipódromo": "LA RINCONADA",
+   "Reunión": 49,
+   "Carreras": 12,
+   "Nuevo 1er": 4,
+   "Nuevo top3": 7,
+   "Actual 1er": 5,
+   "Actual top3": 8
   }
  ],
  "totales": {
-  "carreras": 144.0,
-  "nuevo_1": 50.0,
-  "nuevo_3": 100.0,
-  "nuevo_ll": 265.0410518889442,
-  "actual_1": 39.0,
-  "actual_3": 94.0,
-  "actual_ll": 276.40683430412855,
-  "azar_1": 18.32164224664222,
-  "azar_3": 54.96492673992678
+  "carreras": 156.0,
+  "nuevo_1": 54.0,
+  "nuevo_3": 107.0,
+  "nuevo_ll": 286.29072854097234,
+  "actual_1": 44.0,
+  "actual_3": 102.0,
+  "actual_ll": 298.655295261776,
+  "azar_1": 19.697483072483042,
+  "azar_3": 59.09244921744927
  },
  "calibracion": [
   {
    "Tramo": "0%–5%",
-   "Prob. modelo": 0.02929425717598007,
-   "Ganó de verdad": 0.03761755485893417,
-   "Caballos": 319
+   "Prob. modelo": 0.029211693940554544,
+   "Ganó de verdad": 0.036211699164345405,
+   "Caballos": 359
   },
   {
    "Tramo": "5%–10%",
-   "Prob. modelo": 0.07460487425633727,
-   "Ganó de verdad": 0.065625,
-   "Caballos": 320
+   "Prob. modelo": 0.07455289293603205,
+   "Ganó de verdad": 0.06628242074927954,
+   "Caballos": 347
   },
   {
    "Tramo": "10%–20%",
-   "Prob. modelo": 0.14005431944457228,
-   "Ganó de verdad": 0.13864306784660768,
-   "Caballos": 339
+   "Prob. modelo": 0.1398235717108104,
+   "Ganó de verdad": 0.13972602739726028,
+   "Caballos": 365
   },
   {
    "Tramo": "20%–30%",
-   "Prob. modelo": 0.23932278089659256,
-   "Ganó de verdad": 0.24427480916030533,
-   "Caballos": 131
+   "Prob. modelo": 0.23950296757311404,
+   "Ganó de verdad": 0.24113475177304963,
+   "Caballos": 141
   },
   {
    "Tramo": "30%–45%",
-   "Prob. modelo": 0.3571560371026042,
-   "Ganó de verdad": 0.3492063492063492,
-   "Caballos": 63
+   "Prob. modelo": 0.3559118100825881,
+   "Ganó de verdad": 0.35714285714285715,
+   "Caballos": 70
   },
   {
    "Tramo": "45%–100%",
-   "Prob. modelo": 0.5559437218945168,
-   "Ganó de verdad": 0.5882352941176471,
-   "Caballos": 17
+   "Prob. modelo": 0.5513221788056559,
+   "Ganó de verdad": 0.5555555555555556,
+   "Caballos": 18
   }
  ],
  "pesos_ultimo": {
-  "forma": 0.39516486998601497,
-  "tiempo": 0.2766326740277325,
-  "llegada": -0.1560831157629279,
-  "jinete": 0.2317839796190835,
-  "entrenador": -0.03445913791973525,
-  "distancia": 0.03090495275192055,
-  "descanso": -0.19397789914929647,
-  "debut": -0.08067963660635803,
-  "kilos": 0.02380363278635866,
-  "puesto": -0.008801654632627512,
-  "consistencia": 0.1376775899399767,
-  "ritmo": -0.16117923837761056,
-  "dist_form": -0.08944623455249447,
-  "pista": 0.3245600913767474
+  "forma": 0.39415698846935404,
+  "tiempo": 0.261422064377833,
+  "llegada": -0.14495916605218634,
+  "jinete": 0.2757123873109834,
+  "entrenador": -0.010400241698916655,
+  "distancia": 0.03400650684818761,
+  "descanso": -0.1938787341462057,
+  "debut": -0.07482611057212474,
+  "kilos": 0.0046837016446840355,
+  "puesto": -0.02639835079971081,
+  "consistencia": 0.15000472382285446,
+  "ritmo": -0.14738821431636234,
+  "dist_form": -0.07508022609758135,
+  "pista": 0.33944874815009723
  },
- "n_reuniones": 18,
+ "n_reuniones": 19,
  "rango": [
   "2026-09-26",
-  "2026-11-29"
+  "2026-12-06"
  ]
 }
