@@ -18,6 +18,7 @@ from src.harville_model import (
     detect_value_bets,
     fill_missing_strengths,
     form_strength,
+    fractional_to_decimal,
     harville_win_probabilities,
     implied_probability,
     kelly_fraction,
@@ -101,6 +102,39 @@ def probabilidades_mercado(cuotas: list[float | None]) -> list[float] | None:
     if not cuotas or any(c is None or c <= 1 for c in cuotas):
         return None
     return normalize_probabilities([implied_probability(c) for c in cuotas])
+
+
+def overround(cuotas: list[float | None]) -> float | None:
+    """Suma de probabilidades implícitas (``> 1.0`` refleja el margen de casa).
+
+    Devuelve ``None`` si falta alguna cuota válida.
+    """
+    if not cuotas or any(c is None or c <= 1 for c in cuotas):
+        return None
+    return sum(implied_probability(c) for c in cuotas)
+
+
+def parsear_cuotas_rapidas(texto: str) -> list[float | None]:
+    """Convierte una línea de cuotas separadas por coma, espacio o salto.
+
+    Acepta formatos decimales (``2.5``, ``4``), fraccionarios (``3/2``,
+    ``7-2``), pares (``evs``) y marcadores vacíos (``-``, ``x`` → ``None``).
+    Los valores ≤ 1.0 se descartan como ``None``.
+    """
+    if not texto or not texto.strip():
+        return []
+    trozos = [t.strip() for t in texto.replace(";", ",").replace("\n", ",").split(",")]
+    # Si el usuario separó solo con espacios (sin comas), dividir por espacios.
+    if len(trozos) == 1 and " " in trozos[0]:
+        trozos = [t for t in trozos[0].split() if t]
+    resultado: list[float | None] = []
+    for t in trozos:
+        if not t or t.lower() in {"-", "—", "x", "n/a", "scr"}:
+            resultado.append(None)
+            continue
+        val = fractional_to_decimal(t.replace(",", "."))
+        resultado.append(round(val, 2) if val is not None and val > 1.0 else None)
+    return resultado
 
 
 def analizar_carrera(
@@ -221,7 +255,6 @@ def cobertura_5y6(p: list[float], objetivo: float = 0.55) -> dict[str, Any]:
     mejor = {"indices": orden, "cobertura": 0.0, "objetivo": objetivo}
     for k in range(1, len(orden) + 1):
         grupo = orden[:k]
-        dentro = set(grupo)
         cob = 0.0
         for i in grupo:
             rem = 1.0 - p[i]
@@ -234,6 +267,17 @@ def cobertura_5y6(p: list[float], objetivo: float = 0.55) -> dict[str, Any]:
         if cob >= objetivo:
             break
     return mejor
+
+
+def combinaciones_5y6(pronosticos: list[dict[str, Any]]) -> int:
+    """Número total de combinaciones del cuadro sugerido (producto de picks)."""
+    if not pronosticos:
+        return 0
+    total = 1
+    for p in pronosticos:
+        n = len(p.get("combo_nombres") or [])
+        total *= max(n, 1)
+    return total
 
 
 def exactas_top(p: list[float], nombres: list[str], top: int = 3) -> list[dict[str, Any]]:

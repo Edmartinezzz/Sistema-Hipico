@@ -78,6 +78,18 @@ def test_detect_columns_variaciones():
     assert columnas["post_position"] == 5
 
 
+def test_fila_encabezado_alias_compuesto():
+    from src.pdf_extractor import _fila_encabezado
+
+    tabla = [
+        ["Caballo (Nombre)", "Jinete Principal", "Cuota ML"],
+        ["Relampago", "J. Perez", "3-1"],
+    ]
+    columnas = detect_columns(tabla)
+    assert columnas == {"horse_name": 0, "jockey": 1, "odds": 2}
+    assert _fila_encabezado(tabla, columnas) == 1
+
+
 def test_normalize_odds():
     assert normalize_odds("7-2") == 4.5
     assert normalize_odds("5/1") == 6.0

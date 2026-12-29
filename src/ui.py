@@ -19,6 +19,9 @@ import pandas as pd
 AZUL = "#3B9DFF"
 AZUL_SUAVE = "#7CC4FF"
 BLANCO = "#F2F6FC"
+VERDE = "#10B981"
+AMBAR = "#F59E0B"
+ROJO = "#E5484D"
 
 MESES = [
     "enero", "febrero", "marzo", "abril", "mayo", "junio", "julio",
@@ -38,17 +41,85 @@ MANTILLAS = {
 
 CSS = """
 <style>
-:root {--azul:#3B9DFF; --azul2:#7CC4FF; --panel:#0E1626; --borde:#1E2C47;
-  --texto:#F2F6FC; --muted:#9FB0C7; --rojo:#E5484D;}
-.block-container {padding-top: 1.2rem; max-width: 1200px;}
-@keyframes entrada {from {opacity: 0; transform: translateY(12px);}
+:root {--azul:#3B9DFF; --azul2:#7CC4FF; --panel:#0E1626; --panel2:#131F35;
+  --borde:#1E2C47; --texto:#F2F6FC; --muted:#A8B9D0; --rojo:#E5484D;
+  --verde:#10B981; --ambar:#F59E0B;}
+.block-container {padding-top: 1rem; padding-bottom: 2.5rem; max-width: 1220px;}
+button:focus-visible, input:focus-visible, select:focus-visible {
+  outline: 2px solid var(--azul) !important; outline-offset: 2px !important;}
+@keyframes entrada {from {opacity: 0; transform: translateY(10px);}
   to {opacity: 1; transform: none;}}
 @keyframes brillo {0% {background-position: -60% 0;} 100% {background-position: 160% 0;}}
 @keyframes cajon {from {transform: translateX(-100%);} to {transform: translateX(0);}}
+
+/* Barra de pestañas en laptop: estilo cápsulas con iconos claros */
+div[data-baseweb="tab-list"] {
+  background: rgba(11,19,34,.92); border: 1px solid var(--borde);
+  border-radius: .95rem; padding: .3rem; gap: .25rem;
+  overflow-x: auto; scrollbar-width: none; margin-bottom: .75rem;
+}
+div[data-baseweb="tab-list"]::-webkit-scrollbar {display: none;}
+div[data-baseweb="tab-highlight"], div[data-baseweb="tab-border"] {display: none !important;}
+button[data-baseweb="tab"] {
+  border-radius: .68rem !important; padding: .48rem .85rem !important;
+  color: var(--muted) !important; font-weight: 600 !important;
+  border: 1px solid transparent !important; white-space: nowrap !important;
+  transition: background .15s ease, color .15s ease, border-color .15s ease !important;
+}
+button[data-baseweb="tab"]:hover {
+  background: rgba(59,155,255,.1) !important; color: var(--texto) !important;
+}
+button[data-baseweb="tab"][aria-selected="true"] {
+  background: rgba(59,155,255,.2) !important; color: var(--texto) !important;
+  border-color: rgba(59,155,255,.5) !important;
+  box-shadow: 0 2px 12px rgba(59,155,255,.2) !important;
+}
+div[data-baseweb="tab-list"] button[data-baseweb="tab"]:nth-of-type(1) p::before {content: "🏇 ";}
+div[data-baseweb="tab-list"] button[data-baseweb="tab"]:nth-of-type(2) p::before {content: "🏠 ";}
+div[data-baseweb="tab-list"] button[data-baseweb="tab"]:nth-of-type(3) p::before {content: "🏁 ";}
+div[data-baseweb="tab-list"] button[data-baseweb="tab"]:nth-of-type(4) p::before {content: "📺 ";}
+div[data-baseweb="tab-list"] button[data-baseweb="tab"]:nth-of-type(5) p::before {content: "🇺🇸 ";}
+div[data-baseweb="tab-list"] button[data-baseweb="tab"]:nth-of-type(6) p::before {content: "🐾 ";}
+div[data-baseweb="tab-list"] button[data-baseweb="tab"]:nth-of-type(7) p::before {content: "📊 ";}
+div[data-baseweb="tab-list"] button[data-baseweb="tab"]:nth-of-type(8) p::before {content: "💬 ";}
+
+/* Panel superior de selección de gaceta en laptop */
+.st-key-pc_bar {
+  background: rgba(14,22,38,.72); border: 1px solid var(--borde);
+  border-radius: 1rem; padding: .65rem .85rem .45rem; margin-bottom: .55rem;
+}
+
+/* Mosaico de indicadores (4 columnas en laptop, 2x2 en móvil) */
+.tiles {display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: .6rem; margin-bottom: .85rem;}
+.tile {background: var(--panel); border: 1px solid var(--borde); border-radius: .95rem;
+  padding: .65rem .85rem; animation: entrada .3s ease both;}
+.tile .l {color: var(--muted); font-size: .72rem; text-transform: uppercase;
+  letter-spacing: .05em; font-weight: 600;}
+.tile .v {font-family: Georgia, serif; color: var(--azul); font-size: 1.45rem;
+  font-weight: 700; line-height: 1.18; font-variant-numeric: tabular-nums;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;}
+.tile .x {color: #8EA3C2; font-size: .74rem; margin-top: .1rem;}
+
+/* Botones Anterior / Siguiente carrera siempre en línea */
+.st-key-nav_carr_pc [data-testid="stHorizontalBlock"],
+.st-key-nav_carr_m [data-testid="stHorizontalBlock"] {
+  flex-wrap: nowrap !important; gap: .45rem !important; align-items: center !important;
+}
+.st-key-nav_carr_pc [data-testid="stColumn"],
+.st-key-nav_carr_m [data-testid="stColumn"] {min-width: 0 !important;}
+.carr-ind {text-align: center; color: var(--muted); font-size: .88rem; font-weight: 700;
+  font-variant-numeric: tabular-nums;}
+
+/* Columna derecha pegajosa en Carrera (laptop) */
+@media (min-width: 920px) {
+  .st-key-carr_panel_der {position: sticky; top: 1rem;}
+}
+
 .hero {
   background: radial-gradient(circle at 85% 20%, rgba(59,155,255,.3), transparent 45%),
               linear-gradient(135deg, #0D2138 0%, #070D18 70%);
-  border: 1px solid var(--borde); border-radius: 1.1rem; padding: 1.3rem 1.5rem;
+  border: 1px solid var(--borde); border-radius: 1.1rem; padding: 1.25rem 1.45rem;
   margin-bottom: 1rem; position: relative; overflow: hidden;
   box-shadow: 0 14px 36px rgba(0,0,0,.45);
   animation: entrada .35s ease both;
@@ -60,40 +131,65 @@ CSS = """
 }
 .hero .kicker {color: var(--azul2); letter-spacing: .18em; font-size: .75rem;
   text-transform: uppercase; font-weight: 700;}
-.hero h1 {font-family: Georgia, serif; font-size: 2.1rem; margin: .2rem 0 .1rem;
-  color: var(--texto); line-height: 1.15;}
-.hero .sub {color: var(--muted); font-size: 1rem; margin-bottom: .6rem;}
-.chip {display: inline-block; padding: .15rem .6rem; border-radius: 999px;
+.hero h1 {font-family: Georgia, serif; font-size: clamp(1.45rem, 2.5vw, 2.1rem);
+  margin: .2rem 0 .1rem; color: var(--texto); line-height: 1.15;}
+.hero .sub {color: var(--muted); font-size: .98rem; margin-bottom: .6rem;}
+.chip {display: inline-block; padding: .16rem .62rem; border-radius: 999px;
   font-size: .75rem; font-weight: 700; margin: 0 .3rem .3rem 0; letter-spacing: .02em;
   border: 1px solid transparent; white-space: nowrap;}
 .chip-por_correr {background: rgba(59,155,255,.16); color: #8FCBFF; border-color: #2E7FD1;}
 .chip-finalizada {background: rgba(255,255,255,.06); color: var(--muted); border-color: #2A3A55;}
 .chip-en_curso {background: rgba(229,72,77,.22); color: #FF8A80; border-color: #C0392B;}
 .chip-value {background: rgba(59,155,255,.22); color: #9ED1FF; border-color: var(--azul);}
-.chip-acierto {background: rgba(124,196,255,.2); color: #B4DEFF; border-color: var(--azul2);}
+.chip-acierto {background: rgba(16,185,129,.18); color: #6EE7B7; border-color: #059669;}
+.chip-alta {background: rgba(16,185,129,.18); color: #6EE7B7; border-color: #059669;}
+.chip-media {background: rgba(245,158,11,.18); color: #FCD34D; border-color: #D97706;}
+.chip-baja {background: rgba(255,255,255,.06); color: var(--muted); border-color: #2A3A55;}
 .chip-info {background: rgba(242,246,252,.07); color: #C9D4E6; border-color: #2A3A55;}
 .saddle {display: inline-flex; align-items: center; justify-content: center;
-  width: 2.3rem; height: 2.3rem; border-radius: .55rem; font-weight: 800;
+  width: 2.35rem; height: 2.35rem; border-radius: .55rem; font-weight: 800;
   font-size: 1.05rem; box-shadow: 0 2px 6px rgba(0,0,0,.35); flex-shrink: 0;
-  border: 1px solid rgba(0,0,0,.25);}
+  border: 1px solid rgba(0,0,0,.25); font-variant-numeric: tabular-nums;}
 .saddle.sm {width: 1.7rem; height: 1.7rem; font-size: .85rem; border-radius: .4rem;}
 .race-card {background: var(--panel); border: 1px solid var(--borde); border-radius: 1rem;
-  padding: .9rem 1rem; height: 100%; margin-bottom: .8rem;
+  padding: .95rem 1.05rem; height: 100%; margin-bottom: .8rem;
   animation: entrada .35s ease both;
   transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease;}
 .race-card:hover {transform: translateY(-2px); border-color: #2E4A75;
   box-shadow: 0 10px 26px rgba(0,0,0,.4);}
-.race-card .head {display: flex; justify-content: space-between; align-items: baseline;}
-.race-card .num {font-family: Georgia, serif; font-size: 1.5rem; color: var(--azul); font-weight: 700;}
-.race-card .dist {color: var(--muted); font-size: .85rem;}
-.podium-row {display: flex; align-items: center; gap: .5rem; margin: .35rem 0;}
-.podium-row .pos {width: 1.3rem; color: #7C8DB0; font-weight: 700; font-size: .8rem;}
+.race-card .head {display: flex; justify-content: space-between; align-items: baseline; gap: .5rem;}
+.race-card .num {font-family: Georgia, serif; font-size: 1.4rem; color: var(--azul); font-weight: 700;}
+.race-card .dist {color: var(--muted); font-size: .85rem; text-align: right;}
+.race-card .sub {color: var(--muted); font-size: .78rem; margin: .1rem 0 .4rem;}
+.podium-row {display: flex; align-items: center; gap: .5rem; margin: .38rem 0;}
+.podium-row .pos {width: 1.3rem; color: #8EA3C2; font-weight: 700; font-size: .8rem;}
 .podium-row .name {flex: 1; font-weight: 600; overflow: hidden; text-overflow: ellipsis;
   white-space: nowrap;}
-.podium-row .pct {color: var(--azul); font-weight: 700; font-size: .9rem;}
-.race-card .foot {margin-top: .5rem; font-size: .8rem; color: var(--muted);}
+.podium-row .pct {color: var(--azul); font-weight: 700; font-size: .92rem;
+  font-variant-numeric: tabular-nums;}
+.podium-row .pct-sub {color: var(--muted); font-size: .76rem;
+  font-variant-numeric: tabular-nums; white-space: nowrap;}
+.race-card .foot {margin-top: .5rem; font-size: .82rem; color: var(--muted);}
+/* Tarjeta del modo Domingo */
+.dom-card {background: var(--panel); border: 1px solid var(--borde); border-radius: 1rem;
+  padding: .95rem 1.1rem; margin-bottom: .65rem; animation: entrada .35s ease both;
+  transition: border-color .15s ease, box-shadow .15s ease;}
+.dom-card:hover {border-color: #2E4A75; box-shadow: 0 10px 24px rgba(0,0,0,.35);}
+.dom-card.alta {border-left: 4px solid var(--verde);}
+.dom-card.media {border-left: 4px solid var(--ambar);}
+.dom-card.baja {border-left: 4px solid #3A4B6A;}
+.dom-head {display: flex; justify-content: space-between; align-items: center;
+  flex-wrap: wrap; gap: .4rem; margin-bottom: .5rem;}
+.dom-title {font-family: Georgia, serif; font-size: 1.22rem; font-weight: 700; color: var(--texto);}
+.dom-meta {color: var(--muted); font-size: .84rem; margin-left: .4rem; font-family: sans-serif;}
+.dom-box {display: flex; flex-wrap: wrap; gap: .45rem 1rem; align-items: center;
+  margin-top: .65rem; padding-top: .6rem; border-top: 1px solid rgba(255,255,255,.07);
+  font-size: .84rem; color: var(--muted);}
+.dom-pill {display: inline-block; background: rgba(59,155,255,.14); color: var(--texto);
+  border: 1px solid rgba(59,155,255,.35); border-radius: .5rem; padding: .12rem .5rem;
+  font-weight: 700; font-size: .8rem; margin: .1rem .2rem .1rem 0;}
 .horse-card {display: flex; gap: .8rem; align-items: center; background: var(--panel);
-  border: 1px solid var(--borde); border-radius: 1rem; padding: .7rem .9rem; margin-bottom: .2rem;
+  border: 1px solid var(--borde); border-radius: 1rem; padding: .75rem .95rem; margin-bottom: .25rem;
   animation: entrada .35s ease both;
   transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease;}
 .horse-card:hover {transform: translateY(-1px); border-color: #2E4A75;
@@ -102,23 +198,25 @@ CSS = """
   0 0 20px -6px rgba(59,155,255,.65);}
 .horse-card .body {flex: 1; min-width: 0;}
 .horse-card .name {font-weight: 800; font-size: 1.05rem; letter-spacing: .01em;}
-.horse-card .meta {color: var(--muted); font-size: .8rem; margin: .1rem 0 .35rem;}
+.horse-card .meta {color: var(--muted); font-size: .82rem; margin: .14rem 0 .38rem;}
 .bar {background: rgba(255,255,255,.08); border-radius: 999px; height: .55rem; overflow: hidden;}
 .bar > span {display: block; height: 100%; border-radius: 999px;
   background: linear-gradient(90deg, #1668C4, #3B9DFF, #7CC4FF, #3B9DFF);
   background-size: 220% 100%; animation: brillo 3s linear infinite;}
-.horse-card .prob {text-align: right; min-width: 4.2rem;}
-.horse-card .prob .big {font-family: Georgia, serif; font-size: 1.35rem; color: var(--azul);
+.horse-card .prob {text-align: right; min-width: 4.5rem; font-variant-numeric: tabular-nums;}
+.horse-card .prob .big {font-family: Georgia, serif; font-size: 1.38rem; color: var(--azul);
   font-weight: 700; line-height: 1;}
-.horse-card .prob .small {font-size: .72rem; color: var(--muted);}
-.rank {color: #7C8DB0; font-weight: 800; font-size: .8rem; width: 1.4rem; text-align: center;}
+.horse-card .prob .small {font-size: .74rem; color: var(--muted); margin-top: .15rem;}
+.rank {color: #8EA3C2; font-weight: 800; font-size: .82rem; width: 1.4rem; text-align: center;
+  font-variant-numeric: tabular-nums;}
 .live-dot {display: inline-block; width: .6rem; height: .6rem; border-radius: 50%;
   background: var(--rojo); margin-right: .4rem; animation: pulse 1.4s infinite;}
 @keyframes pulse {0% {box-shadow: 0 0 0 0 rgba(229,72,77,.7);}
   70% {box-shadow: 0 0 0 10px rgba(229,72,77,0);} 100% {box-shadow: 0 0 0 0 rgba(229,72,77,0);}}
 div[data-testid="stMetric"] {background: var(--panel); border-radius: 1rem;
   animation: entrada .3s ease both;}
-div[data-testid="stMetricValue"] {color: var(--azul); font-family: Georgia, serif;}
+div[data-testid="stMetricValue"] {color: var(--azul); font-family: Georgia, serif;
+  font-variant-numeric: tabular-nums;}
 div[data-testid="stChatMessage"] {animation: entrada .3s ease both;}
 /* Tira de animalitos: una sola fila con el dibujo de cada animal. */
 .an-tira {display: flex; gap: .45rem; margin: .4rem 0 .9rem;
@@ -139,51 +237,56 @@ div[data-testid="stChatMessage"] {animation: entrada .3s ease both;}
   margin-top: .3rem; white-space: nowrap; overflow: hidden;
   text-overflow: ellipsis;}
 .an-vez {font-size: .62rem; color: var(--muted);}
-.an-prob {font-size: .72rem; font-weight: 700; color: var(--azul2);}
+.an-prob {font-size: .72rem; font-weight: 700; color: var(--azul2);
+  font-variant-numeric: tabular-nums;}
 /* Sorteos de hoy: rejilla de tarjetas, marca si estaba recomendado. */
 .an-hoy {display: grid; grid-template-columns: repeat(auto-fill, minmax(5.2rem, 1fr));
   gap: .45rem; margin: .4rem 0 .9rem;}
 .an-hoy .an-item {min-width: 0; position: relative;}
 .an-hoy .an-item.ok {border-color: var(--azul); background: rgba(59,157,255,.14);}
-.an-hoy .an-item.ok-hora {border-color: var(--azul2);
-  box-shadow: 0 0 14px rgba(124,196,255,.35);}
+.an-hoy .an-item.ok-hora {border-color: var(--verde);
+  box-shadow: 0 0 14px rgba(16,185,129,.35);}
 .an-hora {font-size: .62rem; color: var(--muted); font-weight: 700;}
 .an-marca {font-size: .58rem; font-weight: 800; color: var(--azul2);
   letter-spacing: .03em; min-height: .8rem;}
+.an-hoy .an-item.ok-hora .an-marca {color: #6EE7B7;}
 .an-hoy .an-item.pend {opacity: .45; border-style: dashed;}
 /* Pronóstico por hora: una fila por sorteo con sus 3 animalitos. */
 .an-horas {display: flex; flex-direction: column; gap: .3rem; margin: .4rem 0 .9rem;}
 .an-fila {display: flex; align-items: center; gap: .5rem; background: var(--panel);
-  border: 1px solid var(--borde); border-radius: .7rem; padding: .3rem .6rem;}
-.an-fila .an-hora {width: 4.2rem; flex-shrink: 0; font-size: .75rem; color: var(--texto);}
+  border: 1px solid var(--borde); border-radius: .7rem; padding: .35rem .65rem;}
+.an-fila .an-hora {width: 4.3rem; flex-shrink: 0; font-size: .76rem; color: var(--texto);}
 .an-mini {display: flex; align-items: center; gap: .3rem; flex: 1 1 0; min-width: 0;
-  font-size: .72rem;}
-.an-mini .an-img {width: 1.6rem; height: 1.6rem; margin: 0; flex-shrink: 0;}
+  font-size: .74rem;}
+.an-mini .an-img {width: 1.65rem; height: 1.65rem; margin: 0; flex-shrink: 0;}
 .an-mini .an-num {font-size: .7rem;}
 .an-mini span {white-space: nowrap; overflow: hidden; text-overflow: ellipsis;}
 .an-mini b {color: var(--azul2); font-weight: 700;}
 /* Tarjeta de caballo + botón "Ficha" en la misma fila. Solo la fila interna
    (la que no contiene otras columnas), no la de tarjetas + gráfico. */
 div[data-testid="stHorizontalBlock"]:has(.horse-card):not(:has(div[data-testid="stHorizontalBlock"])) {
-  flex-wrap: nowrap !important; gap: .4rem;}
+  flex-wrap: nowrap !important; gap: .45rem;}
 div[data-testid="stHorizontalBlock"]:has(.horse-card):not(:has(div[data-testid="stHorizontalBlock"]))
   > div[data-testid="stColumn"] {min-width: 0 !important;}
 div[data-testid="stHorizontalBlock"]:has(.horse-card):not(:has(div[data-testid="stHorizontalBlock"]))
   > div[data-testid="stColumn"]:last-child {flex: 0 0 auto !important; width: auto !important;}
-@media (max-width: 640px) {
+@media (max-width: 768px) {
+  .tiles {grid-template-columns: 1fr 1fr; gap: .5rem;}
   .block-container {padding: .6rem .7rem 3rem;}
   .hero {padding: 1rem 1.05rem;}
-  .hero h1 {font-size: 1.5rem;}
   .hero .sub {font-size: .9rem;}
-  .horse-card {padding: .55rem .6rem; gap: .5rem;}
-  .horse-card .name {font-size: .95rem;}
-  .horse-card .meta {font-size: .72rem;}
-  .horse-card .prob {min-width: 3.2rem;}
-  .horse-card .prob .big {font-size: 1.1rem;}
-  .saddle {width: 2rem; height: 2rem; font-size: .95rem;}
+  .horse-card {padding: .6rem .65rem; gap: .55rem;}
+  .horse-card .name {font-size: .96rem;}
+  .horse-card .meta {font-size: .75rem;}
+  .horse-card .prob {min-width: 3.6rem;}
+  .horse-card .prob .big {font-size: 1.15rem;}
+  .saddle {width: 2.05rem; height: 2.05rem; font-size: .95rem;}
   .rank {display: none;}
-  div[data-testid="stHorizontalBlock"]:has(.horse-card) button {padding: .25rem .55rem;}
-  button[data-baseweb="tab"] {padding-left: .5rem; padding-right: .5rem;}
+  div[data-testid="stHorizontalBlock"]:has(.horse-card) button {padding: .3rem .6rem;}
+  button[data-baseweb="tab"] {padding: .42rem .62rem !important; font-size: .85rem !important;}
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {animation: none !important; transition: none !important;}
 }
 </style>
 """
@@ -218,104 +321,140 @@ div[data-testid="stDeployButton"], div[data-testid="stAppViewerBadge"],
 .stAppDeployButton, [class*="viewerBadge"], [class*="deployButton"],
 a[href*="share.streamlit.io"][class*="badge"],
 a[href*="share.streamlit.io"][data-testid] {display: none !important;}
-.block-container {padding: .6rem .75rem 1rem !important; max-width: 100% !important;}
+.block-container {padding: .6rem .75rem 5.6rem !important; max-width: 100% !important;}
 .stMainBlockContainer {padding-top: .6rem !important;}
 
-/* Botón ☰ fijo arriba a la izquierda: abre/cierra el menú lateral. */
-.st-key-m_hamb {position: fixed; left: .45rem; top: .45rem; z-index: 1001;}
+/* Botón ☰ fijo arriba a la izquierda: abre/cierra el menú completo. */
+.st-key-m_hamb {position: fixed; left: .45rem; top: .45rem; z-index: 1003;}
 .st-key-m_hamb button {width: 2.9rem; height: 2.9rem; border-radius: .8rem;
-  background: rgba(11,20,36,.92) !important; border: 1px solid #1E2C47 !important;
+  background: rgba(11,20,36,.94) !important; border: 1px solid #1E2C47 !important;
   padding: 0 !important; box-shadow: 0 4px 14px rgba(0,0,0,.45);
-  backdrop-filter: blur(8px); transition: transform .1s ease, border-color .15s ease;}
+  backdrop-filter: blur(10px); transition: transform .1s ease, border-color .15s ease;}
 .st-key-m_hamb button:active {transform: scale(.88); border-color: #3B9DFF !important;}
 .st-key-m_hamb button p {font-size: 1.4rem !important; margin: 0 !important;
   color: #3B9DFF !important;}
 
 /* Barra superior */
 .m-top {display: flex; align-items: center; gap: .6rem;
-  margin: .1rem 0 .5rem 3.4rem; animation: entrada .3s ease both;}
-.m-logo {width: 2.2rem; height: 2.2rem; border-radius: .6rem; display: flex;
+  margin: .1rem 0 .55rem 3.4rem; animation: entrada .3s ease both;}
+.m-logo {width: 2.25rem; height: 2.25rem; border-radius: .65rem; display: flex;
   align-items: center; justify-content: center; font-family: Georgia, serif; font-weight: 800;
   background: linear-gradient(135deg, #3B9DFF, #1668C4); color: #04101F; flex-shrink: 0;
   box-shadow: 0 4px 14px rgba(59,155,255,.4);}
-.m-top .t {font-weight: 800; font-size: 1.02rem; line-height: 1.1;}
-.m-top .s {color: #9FB0C7; font-size: .78rem; line-height: 1.2;}
+.m-top .t {font-weight: 800; font-size: 1.04rem; line-height: 1.1;}
+.m-top .s {color: #A8B9D0; font-size: .78rem; line-height: 1.25;}
 
 /* Hero compacto */
-.hero {padding: .9rem 1rem !important; margin-bottom: .7rem !important; border-radius: 1rem !important;}
-.hero h1 {font-size: 1.45rem !important; margin: .1rem 0 0 !important;}
-.hero .sub {font-size: .85rem !important; margin-bottom: .45rem !important;}
+.hero {padding: .95rem 1rem !important; margin-bottom: .7rem !important; border-radius: 1rem !important;}
+.hero h1 {font-size: 1.42rem !important; margin: .1rem 0 0 !important;}
+.hero .sub {font-size: .86rem !important; margin-bottom: .45rem !important;}
 
-/* Mosaico 2x2 de indicadores */
-.tiles {display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; margin-bottom: .8rem;}
-.tile {background: #0E1626; border: 1px solid #1E2C47; border-radius: .9rem; padding: .55rem .75rem;
-  animation: entrada .35s ease both;}
-.tile .l {color: #9FB0C7; font-size: .72rem; text-transform: uppercase; letter-spacing: .05em;}
-.tile .v {font-family: Georgia, serif; color: #3B9DFF; font-size: 1.45rem; font-weight: 700; line-height: 1.15;}
-.tile .x {color: #7C8DB0; font-size: .72rem;}
-.m-h {font-family: Georgia, serif; font-size: 1.15rem; font-weight: 700; margin: .6rem 0 .4rem;}
+/* Mosaico 2x2 de indicadores en móvil */
+.tiles {grid-template-columns: 1fr 1fr !important; gap: .5rem !important; margin-bottom: .8rem !important;}
+.tile {padding: .58rem .75rem !important;}
+.m-h {font-family: Georgia, serif; font-size: 1.15rem; font-weight: 700; margin: .65rem 0 .4rem;}
 
-/* Herramientas (sección Config): popovers/inputs ya quedan en pantalla. */
+/* Cambio rápido de reunión en 1 toque */
+.st-key-m_jornadas [data-testid="stHorizontalBlock"] {
+  flex-wrap: nowrap !important; overflow-x: auto; gap: .4rem !important;
+  scrollbar-width: none; padding-bottom: .2rem;
+}
+.st-key-m_jornadas [data-testid="stHorizontalBlock"]::-webkit-scrollbar {display: none;}
+.st-key-m_jornadas [data-testid="stColumn"] {min-width: 0 !important; flex: 1 0 auto !important;}
+.st-key-m_jornadas button {min-height: 2.55rem !important; border-radius: .75rem !important;
+  padding: .35rem .7rem !important; font-size: .84rem !important;}
 
-/* Efecto de presión tipo Android en todos los botones táctiles. */
-.st-key-m_lista button, .st-key-m_nav button, .st-key-m_pills button,
-div[class*="st-key-m_ficha_"] button {transition: transform .1s ease,
-  border-color .15s ease, box-shadow .15s ease !important;}
+/* Efecto de presión táctil en todos los controles móviles */
+.st-key-m_lista button, .st-key-m_nav button, .st-key-m_bar button,
+.st-key-m_pills button, div[class*="st-key-m_ficha_"] button {
+  transition: transform .1s ease, border-color .15s ease, box-shadow .15s ease !important;
+}
 
-/* Lista de carreras: cada botón es una fila-tarjeta */
+/* Lista de carreras: botones grandes de ancho completo (mín 52px) */
 .st-key-m_lista button {width: 100%; justify-content: flex-start !important; text-align: left;
-  background: #0E1626 !important; border: 1px solid #1E2C47 !important; border-radius: .9rem !important;
-  padding: .7rem .85rem !important; min-height: 3.1rem; animation: entrada .3s ease both;}
-.st-key-m_lista button:active {transform: scale(.97); border-color: #3B9DFF !important;
+  background: #0E1626 !important; border: 1px solid #1E2C47 !important; border-radius: .95rem !important;
+  padding: .75rem .9rem !important; min-height: 3.3rem; animation: entrada .3s ease both;}
+.st-key-m_lista button:active {transform: scale(.98); border-color: #3B9DFF !important;
   box-shadow: 0 0 0 3px rgba(59,155,255,.25) !important;}
-.st-key-m_lista button p {font-size: .92rem; white-space: normal; text-align: left;}
+.st-key-m_lista button p {font-size: .94rem; white-space: normal; text-align: left; line-height: 1.3;}
 .st-key-m_lista [data-testid="stVerticalBlock"] {gap: .45rem !important;}
 
 /* Botones de carrera 1..13 deslizables en una sola fila */
 .st-key-m_pills [data-testid="stButtonGroup"] > div {flex-wrap: nowrap !important; overflow-x: auto;
-  scrollbar-width: none; padding-bottom: .2rem;}
+  scrollbar-width: none; padding-bottom: .25rem;}
 .st-key-m_pills [data-testid="stButtonGroup"] > div::-webkit-scrollbar {display: none;}
-.st-key-m_pills button {flex-shrink: 0; min-width: 2.6rem;}
+.st-key-m_pills button {flex-shrink: 0; min-width: 2.75rem; min-height: 2.55rem;}
 .st-key-m_pills button:active {transform: scale(.92);}
 
-/* Tarjetas de caballo a todo el ancho + enlace "Ver ficha" pegado debajo */
-.horse-card {margin-bottom: 0 !important;}
+/* Tarjetas de caballo + botón táctil "Ver ficha" cómodo (mín 42px) */
+.horse-card {margin-bottom: .2rem !important;}
 .horse-card .rank {display: none;}
-div[class*="st-key-m_ficha_"] {margin-top: -.55rem; display: flex; justify-content: flex-end;}
-div[class*="st-key-m_ficha_"] button {padding: .3rem .8rem !important; min-height: 2rem !important;
-  font-size: .82rem !important; font-weight: 700 !important; color: #7CC4FF !important;
-  background: rgba(59,155,255,.12) !important; border: 1px solid #2E4A75 !important;
-  border-radius: .7rem !important;}
-div[class*="st-key-m_ficha_"] button:active {transform: scale(.94);}
+div[class*="st-key-m_ficha_"] {margin-top: -.1rem; margin-bottom: .55rem; display: flex; justify-content: flex-end;}
+div[class*="st-key-m_ficha_"] button {padding: .42rem .95rem !important; min-height: 2.65rem !important;
+  font-size: .86rem !important; font-weight: 700 !important; color: #8FCBFF !important;
+  background: rgba(59,155,255,.13) !important; border: 1px solid #2E4A75 !important;
+  border-radius: .78rem !important; width: 100% !important;}
+div[class*="st-key-m_ficha_"] button:active {transform: scale(.97);}
 
 /* Indicadores de Streamlit más compactos (Laboratorio) */
 div[data-testid="stMetric"] {padding: .5rem .7rem !important;}
 div[data-testid="stMetricValue"] {font-size: 1.5rem !important;}
 
-/* Menú lateral desplegable (se abre con ☰): iconos en vertical,
-   flota sobre el contenido como cajón — el resto del tiempo no ocupa
-   espacio. Empieza debajo del botón ☰ para poder cerrarlo igual. */
-.st-key-m_nav {position: fixed; left: 0; top: 0; bottom: 0; z-index: 1000;
-  width: 4.1rem; background: rgba(7,13,25,.98); border-right: 1px solid #1E2C47;
-  padding: 3.6rem .35rem .5rem; box-shadow: 8px 0 24px rgba(0,0,0,.6);
-  animation: cajon .18s ease-out;}
-.st-key-m_nav > div, .st-key-m_nav [data-testid="stVerticalBlock"] {height: 100%;}
-.st-key-m_nav [data-testid="stVerticalBlock"] {justify-content: center;
-  gap: .35rem !important;}
-.st-key-m_nav button {width: 100%; min-height: 2.9rem !important;
-  border-radius: .7rem !important; background: transparent !important;
-  border: 1px solid transparent !important; padding: .15rem 0 !important;}
-.st-key-m_nav button:active {transform: scale(.88);}
-.st-key-m_nav button p {font-size: 1.4rem !important; margin: 0 !important;
-  line-height: 1.2 !important;}
+/* Barra inferior fija al alcance del pulgar (estilo app nativa) */
+.st-key-m_bar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 999;
+  background: rgba(7,13,25,.96); border-top: 1px solid #1E2C47;
+  padding: .28rem .35rem calc(.32rem + env(safe-area-inset-bottom));
+  box-shadow: 0 -8px 26px rgba(0,0,0,.6); backdrop-filter: blur(14px);
+}
+.st-key-m_bar [data-testid="stHorizontalBlock"] {
+  flex-wrap: nowrap !important; gap: .2rem !important; align-items: stretch !important;
+}
+.st-key-m_bar [data-testid="stColumn"] {
+  flex: 1 1 0 !important; min-width: 0 !important; width: auto !important;
+}
+.st-key-m_bar button {
+  width: 100% !important; min-height: 3.15rem !important;
+  padding: .2rem .1rem !important; border-radius: .72rem !important;
+  background: transparent !important; border: 1px solid transparent !important;
+  color: #9FB0C7 !important;
+}
+.st-key-m_bar button:active {transform: scale(.92);}
+.st-key-m_bar button p {
+  font-size: .72rem !important; font-weight: 700 !important; margin: 0 !important;
+  line-height: 1.2 !important; white-space: pre-line !important; text-align: center !important;
+}
+.st-key-m_bar button[kind="primary"] {
+  background: rgba(59,155,255,.2) !important;
+  border-color: rgba(59,155,255,.55) !important;
+  color: #F2F6FC !important;
+  box-shadow: 0 0 14px -4px rgba(59,155,255,.55) !important;
+}
+
+/* Menú lateral desplegable (☰): encima de la barra inferior */
+.st-key-m_nav {position: fixed; left: 0; top: 0; bottom: 0; z-index: 1002;
+  width: 12.6rem; background: rgba(7,13,25,.98); border-right: 1px solid #1E2C47;
+  padding: 3.8rem .55rem 1rem; box-shadow: 12px 0 32px rgba(0,0,0,.78);
+  overflow-y: auto; animation: cajon .18s ease-out;}
+.st-key-m_nav > div, .st-key-m_nav [data-testid="stVerticalBlock"] {height: auto;}
+.st-key-m_nav [data-testid="stVerticalBlock"] {justify-content: flex-start;
+  gap: .3rem !important;}
+.st-key-m_nav button {width: 100%; min-height: 2.85rem !important;
+  justify-content: flex-start !important; text-align: left !important;
+  border-radius: .72rem !important; background: transparent !important;
+  border: 1px solid transparent !important; padding: .3rem .75rem !important;}
+.st-key-m_nav button:active {transform: scale(.96);}
+.st-key-m_nav button p {font-size: .95rem !important; font-weight: 600 !important;
+  margin: 0 !important; line-height: 1.25 !important;}
 .st-key-m_nav button[kind="primary"] {
-  background: rgba(59, 155, 255, .24) !important;
+  background: rgba(59, 155, 255, .22) !important;
   border: 1px solid #3B9DFF !important;
   box-shadow: 0 0 16px -4px rgba(59,155,255,.5) !important;}
 
-/* El campo del chat no queda tapado por el sello (esquina inferior der.). */
-div[data-testid="stBottomBlockContainer"] {padding-right: 4.4rem !important;
-  bottom: 0 !important;}
+/* Campo del chat flotando limpiamente encima de la barra inferior */
+div[data-testid="stBottomBlockContainer"] {
+  bottom: 4.15rem !important; padding: 0 .65rem !important;
+}
 div[data-testid="stBottomBlockContainer"] > div {background: transparent !important;
   border-top: none !important;}
 </style>
@@ -352,10 +491,10 @@ def tira_animalitos(items: list[dict[str, Any]]) -> str:
 
 
 def _figura_animal(f: dict[str, Any]) -> str:
-    img = f.get("imagen")
-    if img:
+    img = str(f.get("imagen") or "").strip()
+    if img.startswith(("https://", "http://")):
         return (
-            f'<img class="an-img" src="{escape(str(img))}" '
+            f'<img class="an-img" src="{escape(img)}" '
             f'alt="{escape(str(f["nombre"]))}" loading="lazy"/>'
         )
     return f'<div class="an-img an-num">{escape(str(f["numero"]))}</div>'
@@ -408,6 +547,31 @@ def barra_superior(titulo: str, subtitulo: str) -> str:
     )
 
 
+def formato_distancia(distancia: Any) -> str:
+    """Formatea distancias en metros o con unidad propia (p. ej. ``5 1/2 F``)."""
+    if distancia is None or distancia == "":
+        return ""
+    if isinstance(distancia, (int, float)):
+        return f"{distancia:g} m"
+    texto = str(distancia).strip()
+    if not texto:
+        return ""
+    if re.fullmatch(r"\d+(?:[.,]\d+)?", texto):
+        return f"{texto} m"
+    return texto
+
+
+def formato_peso(peso: Any, es_lbs: bool = False) -> str | None:
+    """Formatea el peso del ejemplar con su unidad real (``kg`` o ``lbs``)."""
+    if peso is None or peso == "":
+        return None
+    unidad = "lbs" if es_lbs else "kg"
+    try:
+        return f"{float(peso):g} {unidad}"
+    except (TypeError, ValueError):
+        return f"{peso} {unidad}"
+
+
 def fecha_larga(d: date) -> str:
     """``domingo 8 de noviembre de 2026``."""
     return f"{DIAS_LARGOS[d.weekday()]} {d.day} de {MESES[d.month - 1]} de {d.year}"
@@ -450,6 +614,7 @@ def race_card(
     podio: list[dict[str, Any]],
     ganador: str | None = None,
     value_bets: list[str] | None = None,
+    subtitulo: str | None = None,
 ) -> str:
     """Tarjeta resumen de una carrera con el podio del modelo.
 
@@ -468,10 +633,56 @@ def race_card(
         for i, f in enumerate(podio[:3], start=1)
     )
     pie = f'<div class="foot">Ganó: <b>{escape(ganador)}</b></div>' if ganador else ""
-    dist = f"{distancia} m" if distancia else ""
+    dist = formato_distancia(distancia)
+    sub_html = f'<div class="sub">{escape(subtitulo)}</div>' if subtitulo else ""
     return (
         f'<div class="race-card"><div class="head"><span class="num">Carrera {escape(str(numero))}</span>'
-        f'<span class="dist">{escape(dist)}</span></div>{"".join(chips)}{filas}{pie}</div>'
+        f'<span class="dist">{escape(dist)}</span></div>{sub_html}{"".join(chips)}{filas}{pie}</div>'
+    )
+
+
+def domingo_card(pron: dict[str, Any]) -> str:
+    """Tarjeta del modo Domingo: top 3 con mantillas, confianza, 5y6 y exacta."""
+    conf = str(pron.get("confianza") or "Baja")
+    conf_cls = conf.lower() if conf.lower() in {"alta", "media", "baja"} else "baja"
+    estado_txt = (pron.get("estado") or "").replace("_", " ").capitalize()
+    dist_txt = formato_distancia(pron.get("dist"))
+    meta_partes = [p for p in (dist_txt, pron.get("surface"), pron.get("post_time"), estado_txt) if p]
+    meta_html = f'<span class="dom-meta">· {escape(" · ".join(meta_partes))}</span>' if meta_partes else ""
+
+    filas = "".join(
+        f'<div class="podium-row"><span class="pos">{i}°</span>'
+        f'{saddle(f.get("N°"), pequeno=True)}'
+        f'<span class="name">{escape(str(f["Caballo"]))}</span>'
+        f'<span class="pct">{pct(f["Prob. modelo"])}</span>'
+        f'<span class="pct-sub">top-3 {pct(f.get("Prob. top3"))}</span></div>'
+        for i, f in enumerate(pron.get("top3") or [], start=1)
+    )
+    combo = pron.get("combo_5y6") or {}
+    cob = combo.get("cobertura")
+    cob_txt = f" ({cob:.0%} cob.)" if isinstance(cob, (int, float)) else ""
+    pills_5y6 = "".join(
+        f'<span class="dom-pill">{escape(str(n))}</span>'
+        for n in (pron.get("combo_nombres") or [])
+    )
+    exactas = pron.get("exactas") or []
+    exacta_html = ""
+    if exactas:
+        ex = exactas[0]
+        exacta_html = (
+            f'<div><b>Exacta:</b> {escape(str(ex["1°"]))} → '
+            f'{escape(str(ex["2°"]))} ({pct(ex["Prob."])})</div>'
+        )
+    return (
+        f'<div class="dom-card {conf_cls}">'
+        f'<div class="dom-head"><div><span class="dom-title">'
+        f'Carrera {escape(str(pron.get("numero")))}</span>{meta_html}</div>'
+        f'{chip(f"Confianza {conf}", conf_cls)}</div>'
+        f'{filas}'
+        f'<div class="dom-box">'
+        f'<div><b>5y6{escape(cob_txt)}:</b> {pills_5y6}</div>'
+        f'{exacta_html}'
+        f'</div></div>'
     )
 
 
@@ -479,7 +690,7 @@ def horse_card(fila: dict[str, Any], rango: int, prob_max: float, extra: dict[st
     """Tarjeta de un caballo: mantilla, datos, barra y probabilidad.
 
     ``fila`` viene de ``analisis.analizar_carrera``; ``extra`` es el
-    registro original (kilos, etc.).
+    registro original (kilos/libras, etc.).
     """
     prob = fila["Prob. modelo"]
     ancho = 100 * prob / prob_max if prob_max else 0
@@ -489,20 +700,29 @@ def horse_card(fila: dict[str, Any], rango: int, prob_max: float, extra: dict[st
     if fila.get("Llegada"):
         tipo = "acierto" if fila["Llegada"] == 1 else "finalizada"
         chips.append(chip(f"Llegó {int(fila['Llegada'])}°", tipo))
+    if extra.get("morning_line_favorite"):
+        chips.append(chip("Fav. M/L", "info"))
+    peso_txt = formato_peso(extra.get("weight"), bool(extra.get("weight_lbs")))
+    cuota_txt = f"Cuota {fila['Cuota']:.2f}" if fila.get("Cuota") else None
     meta = " · ".join(
         str(p)
         for p in (
             fila.get("Jinete"),
-            f"{extra['weight']:g} kg" if extra.get("weight") else None,
+            peso_txt,
             f"Récord {fila['Récord']}" if fila.get("Récord") else None,
+            cuota_txt,
         )
         if p
     )
-    mercado = (
-        f'<div class="small">Mercado {pct(fila["Prob. mercado"])}</div>'
-        if fila.get("Prob. mercado") is not None
-        else '<div class="small">modelo</div>'
-    )
+    if fila.get("Prob. mercado") is not None:
+        extra_kelly = (
+            f" · K {fila['Kelly']:.0%}"
+            if fila.get("Kelly") and fila["Kelly"] >= 0.01
+            else ""
+        )
+        mercado = f'<div class="small">Mercado {pct(fila["Prob. mercado"])}{extra_kelly}</div>'
+    else:
+        mercado = '<div class="small">modelo</div>'
     clase = "horse-card value" if fila.get("Value bet") else "horse-card"
     return (
         f'<div class="{clase}"><span class="rank">{rango}</span>{saddle(fila.get("N°"))}'
@@ -595,3 +815,105 @@ def grafico_forma(historial: list[dict[str, Any]]) -> alt.Chart | None:
     linea = base.mark_line(color=AZUL_SUAVE, strokeWidth=3)
     puntos_chart = base.mark_circle(size=120, color=AZUL)
     return (linea + puntos_chart).properties(height=220)
+
+
+def grafico_aportes(aportes: list[tuple[str, float]]) -> alt.Chart | None:
+    """Barras horizontales de factores a favor (+) y en contra (-) de un caballo."""
+    if not aportes:
+        return None
+    df = pd.DataFrame([{"Factor": n, "Aporte": v} for n, v in aportes[:8]])
+    return (
+        alt.Chart(df)
+        .mark_bar(cornerRadiusEnd=4)
+        .encode(
+            y=alt.Y("Factor:N", sort="-x", title=None),
+            x=alt.X("Aporte:Q", title="Impacto en la fuerza del modelo"),
+            color=alt.condition(
+                alt.datum.Aporte >= 0, alt.value(VERDE), alt.value(ROJO)
+            ),
+            tooltip=["Factor", alt.Tooltip("Aporte:Q", format="+.2f")],
+        )
+        .properties(height=max(140, 26 * len(df)))
+    )
+
+
+def grafico_animalitos(
+    tabla: list[dict[str, Any]], top: int = 12
+) -> alt.Chart | None:
+    """Top animalitos por frecuencia estimada vs. línea de azar teórico (1/N)."""
+    candidatos = [f for f in tabla if f.get("sorteos")][:top]
+    if not candidatos:
+        return None
+    df = pd.DataFrame(
+        [
+            {
+                "Animalito": f"{f['numero']} {f['nombre']}",
+                "Prob": f["prob"],
+                "Teórica": f["prob_teorica"],
+                "Veces": f["veces"],
+            }
+            for f in candidatos
+        ]
+    )
+    orden = list(df["Animalito"])
+    barras = (
+        alt.Chart(df)
+        .mark_bar(cornerRadiusEnd=4, color=AZUL)
+        .encode(
+            y=alt.Y("Animalito:N", sort=orden, title=None),
+            x=alt.X("Prob:Q", axis=alt.Axis(format="%"), title="Prob. estimada vs. azar"),
+            tooltip=[
+                "Animalito",
+                "Veces",
+                alt.Tooltip("Prob:Q", format=".1%", title="Estimada"),
+                alt.Tooltip("Teórica:Q", format=".1%", title="Azar (1/N)"),
+            ],
+        )
+    )
+    regla = (
+        alt.Chart(df.head(1))
+        .mark_rule(color=AMBAR, strokeDash=[5, 4], strokeWidth=2)
+        .encode(x="Teórica:Q")
+    )
+    return (barras + regla).properties(height=max(180, 26 * len(df)))
+
+
+def grafico_evolucion_lab(reuniones: list[dict[str, Any]]) -> alt.Chart | None:
+    """Efectividad acumulada del 1er pick a lo largo de las reuniones evaluadas."""
+    if len(reuniones) < 2:
+        return None
+    carr_acum = n1_acum = a1_acum = 0
+    filas = []
+    for r in reuniones:
+        c = r.get("Carreras") or 0
+        if not c:
+            continue
+        carr_acum += c
+        n1_acum += r.get("Nuevo 1er") or 0
+        a1_acum += r.get("Actual 1er") or 0
+        fecha = r["Fecha"]
+        filas.append({"Fecha": fecha, "Modelo": "Entrenado", "Tasa": n1_acum / carr_acum})
+        filas.append({"Fecha": fecha, "Modelo": "Forma", "Tasa": a1_acum / carr_acum})
+    if len(filas) < 4:
+        return None
+    df = pd.DataFrame(filas)
+    df["Fecha"] = pd.to_datetime(df["Fecha"])
+    return (
+        alt.Chart(df)
+        .mark_line(strokeWidth=2.5, point=True)
+        .encode(
+            x=alt.X("Fecha:T", title=None, axis=alt.Axis(format="%d/%m")),
+            y=alt.Y("Tasa:Q", axis=alt.Axis(format="%"), title="Acierto acumulado (1er pick)"),
+            color=alt.Color(
+                "Modelo:N",
+                scale=alt.Scale(domain=["Entrenado", "Forma"], range=[AZUL, AMBAR]),
+                legend=alt.Legend(orient="top", title=None),
+            ),
+            tooltip=[
+                alt.Tooltip("Fecha:T", format="%d/%m/%Y"),
+                "Modelo",
+                alt.Tooltip("Tasa:Q", format=".1%"),
+            ],
+        )
+        .properties(height=230)
+    )

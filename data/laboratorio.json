@@ -5,7 +5,7 @@
    "Hipódromo": "NACIONAL DE VALENCIA",
    "Reunión": 25,
    "Carreras": 9,
-   "Nuevo 1er": 3,
+   "Nuevo 1er": 4,
    "Nuevo top3": 8,
    "Actual 1er": 3,
    "Actual top3": 7
@@ -15,7 +15,7 @@
    "Hipódromo": "LA RINCONADA",
    "Reunión": 40,
    "Carreras": 13,
-   "Nuevo 1er": 6,
+   "Nuevo 1er": 7,
    "Nuevo top3": 10,
    "Actual 1er": 4,
    "Actual top3": 10
@@ -85,7 +85,7 @@
    "Hipódromo": "LA RINCONADA",
    "Reunión": 44,
    "Carreras": 11,
-   "Nuevo 1er": 2,
+   "Nuevo 1er": 1,
    "Nuevo top3": 6,
    "Actual 1er": 1,
    "Actual top3": 5
@@ -106,7 +106,7 @@
    "Reunión": 46,
    "Carreras": 12,
    "Nuevo 1er": 4,
-   "Nuevo top3": 7,
+   "Nuevo top3": 8,
    "Actual 1er": 5,
    "Actual top3": 8
   },
@@ -126,7 +126,7 @@
    "Reunión": 47,
    "Carreras": 12,
    "Nuevo 1er": 4,
-   "Nuevo top3": 12,
+   "Nuevo top3": 11,
    "Actual 1er": 2,
    "Actual top3": 10
   },
@@ -165,7 +165,7 @@
    "Hipódromo": "NACIONAL DE VALENCIA",
    "Reunión": 31,
    "Carreras": 12,
-   "Nuevo 1er": 4,
+   "Nuevo 1er": 2,
    "Nuevo top3": 8,
    "Actual 1er": 2,
    "Actual top3": 7
@@ -183,9 +183,9 @@
  ],
  "totales": {
   "carreras": 180.0,
-  "nuevo_1": 59.0,
+  "nuevo_1": 58.0,
   "nuevo_3": 119.0,
-  "nuevo_ll": 342.99455454781986,
+  "nuevo_ll": 342.0489692820844,
   "actual_1": 47.0,
   "actual_3": 114.0,
   "actual_ll": 355.09808668429423,
@@ -195,56 +195,56 @@
  "calibracion": [
   {
    "Tramo": "0%–5%",
-   "Prob. modelo": 0.028973778172492293,
-   "Ganó de verdad": 0.039045553145336226,
-   "Caballos": 461
+   "Prob. modelo": 0.030144165159962308,
+   "Ganó de verdad": 0.03624733475479744,
+   "Caballos": 469
   },
   {
    "Tramo": "5%–10%",
-   "Prob. modelo": 0.0743524096023863,
-   "Ganó de verdad": 0.0705596107055961,
-   "Caballos": 411
+   "Prob. modelo": 0.0735411403164923,
+   "Ganó de verdad": 0.07524271844660194,
+   "Caballos": 412
   },
   {
    "Tramo": "10%–20%",
-   "Prob. modelo": 0.1397290237344617,
-   "Ganó de verdad": 0.13333333333333333,
-   "Caballos": 435
+   "Prob. modelo": 0.13974331726997108,
+   "Ganó de verdad": 0.14084507042253522,
+   "Caballos": 426
   },
   {
    "Tramo": "20%–30%",
-   "Prob. modelo": 0.23833539735412118,
-   "Ganó de verdad": 0.2389937106918239,
-   "Caballos": 159
+   "Prob. modelo": 0.24126323867558355,
+   "Ganó de verdad": 0.2088607594936709,
+   "Caballos": 158
   },
   {
    "Tramo": "30%–45%",
-   "Prob. modelo": 0.3553048310936942,
-   "Ganó de verdad": 0.35526315789473684,
-   "Caballos": 76
+   "Prob. modelo": 0.3583017201454963,
+   "Ganó de verdad": 0.3717948717948718,
+   "Caballos": 78
   },
   {
    "Tramo": "45%–100%",
-   "Prob. modelo": 0.5475593288938652,
-   "Ganó de verdad": 0.5263157894736842,
-   "Caballos": 19
+   "Prob. modelo": 0.5536476494713449,
+   "Ganó de verdad": 0.5555555555555556,
+   "Caballos": 18
   }
  ],
  "pesos_ultimo": {
-  "forma": 0.38109833374790664,
-  "tiempo": 0.2884396349136017,
-  "llegada": -0.21742029075643413,
-  "jinete": 0.24756994849552336,
-  "entrenador": 0.03344089898605655,
-  "distancia": 0.040699229185099425,
-  "descanso": -0.1357492393192656,
-  "debut": -0.0639786191724165,
-  "kilos": 0.031064864859342508,
-  "puesto": -0.03448212624140857,
-  "consistencia": 0.1541683293382808,
-  "ritmo": -0.11461601015247042,
-  "dist_form": -0.09227271998324327,
-  "pista": 0.4053837228587257
+  "forma": 0.35406724358936037,
+  "tiempo": 0.33111809782962126,
+  "llegada": -0.22498915802840314,
+  "jinete": 0.24239649292724255,
+  "entrenador": 0.03358674878420515,
+  "distancia": 0.04097806556382554,
+  "descanso": -0.1377339094216784,
+  "debut": -0.06822047408945445,
+  "kilos": 0.03309380356129844,
+  "puesto": -0.03826960510753366,
+  "consistencia": 0.14529267784598618,
+  "ritmo": -0.11248353101865763,
+  "dist_form": -0.09501453962570013,
+  "pista": 0.3961483128481629
  },
  "n_reuniones": 21,
  "rango": [

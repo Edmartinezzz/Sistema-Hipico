@@ -451,8 +451,11 @@ def mapa_animales(
         elif respuesta.status_code == 404:
             entrada["sin_img"] = True
     if mapa:
-        ruta.parent.mkdir(parents=True, exist_ok=True)
-        ruta.write_text(json.dumps(mapa, ensure_ascii=False), encoding="utf-8")
+        nuevo_json = json.dumps(mapa, ensure_ascii=False)
+        anterior = ruta.read_text(encoding="utf-8") if ruta.exists() else None
+        if nuevo_json != anterior:
+            ruta.parent.mkdir(parents=True, exist_ok=True)
+            ruta.write_text(nuevo_json, encoding="utf-8")
     return mapa
 
 
@@ -725,6 +728,9 @@ def comparar_estrategias(
     Para cada fecha con ``min_dias`` días previos genera la predicción
     de cada estrategia usando SOLO esos días y cuenta cuántos sorteos
     cayeron en ella. ``azar`` es ``top / N`` (elegir al azar).
+
+    Calcula los contadores de forma incremental por fecha (O(D·S)) para
+    mantener tiempos de pocos milisegundos con meses de historial.
     """
     por_fecha: dict[str, list[dict[str, Any]]] = defaultdict(list)
     for s in sorteos:
@@ -733,21 +739,64 @@ def comparar_estrategias(
     res = {
         e: {"evaluados": 0, "sorteos": 0, "aciertos": 0} for e in ESTRATEGIAS
     }
+    conteo_dia: dict[int, Counter] = defaultdict(Counter)
+    dias_vistos_dia: dict[int, dict[str, set[str]]] = defaultdict(
+        lambda: defaultdict(set)
+    )
+    conteo_por_fecha: dict[date, Counter] = {}
+    ultima_vez: dict[str, date] = {}
     numeros: set[str] = set()
-    acum: list[dict[str, Any]] = []
+
     for i, fstr in enumerate(fechas):
         f = date.fromisoformat(fstr)
+        del_dia = por_fecha[fstr]
         if i >= min_dias and numeros:
-            for e, lista in predicciones_dia(acum, f, top).items():
+            wd = f.weekday()
+            ayer = f - timedelta(days=1)
+            inicio_7d = ayer - timedelta(days=6)
+
+            # 1) Top del día de semana (solo animales con >= 1 salida previa).
+            elegidos_dia = sorted(
+                (n for n, v in conteo_dia[wd].items() if v > 0),
+                key=lambda n: (-conteo_dia[wd][n], -len(dias_vistos_dia[wd][n]), n),
+            )[:top]
+
+            # 2) Calientes: últimos 7 días previos (hasta ayer inclusive).
+            cal_counter: Counter = Counter()
+            for offset in range(7):
+                d_win = inicio_7d + timedelta(days=offset)
+                if d_win in conteo_por_fecha:
+                    cal_counter.update(conteo_por_fecha[d_win])
+            elegidos_cal = [num for num, _ in cal_counter.most_common(top)]
+
+            # 3) Enjaulados: más días sin salir respecto a ayer.
+            elegidos_enj = sorted(
+                ultima_vez, key=lambda num: -(ayer - ultima_vez[num]).days
+            )[:top]
+
+            preds = {
+                "dia": set(elegidos_dia),
+                "calientes": set(elegidos_cal),
+                "enjaulados": set(elegidos_enj),
+            }
+            for e, conjunto in preds.items():
                 r = res[e]
                 r["evaluados"] += 1
-                r["sorteos"] += len(por_fecha[fstr])
-                r["aciertos"] += sum(
-                    s["numero"] in lista for s in por_fecha[fstr]
-                )
-        for s in por_fecha[fstr]:
-            numeros.add(s["numero"])
-        acum.extend(por_fecha[fstr])
+                r["sorteos"] += len(del_dia)
+                r["aciertos"] += sum(s["numero"] in conjunto for s in del_dia)
+
+        c_hoy: Counter = Counter()
+        wd = f.weekday()
+        for s in del_dia:
+            num = s["numero"]
+            numeros.add(num)
+            conteo_dia[wd][num] += 1
+            dias_vistos_dia[wd][num].add(fstr)
+            c_hoy[num] += 1
+            if num not in ultima_vez or f > ultima_vez[num]:
+                ultima_vez[num] = f
+        conteo_por_fecha[f] = c_hoy
+
     n = len(numeros)
     azar = min(top, n) / n if n else None
     return {

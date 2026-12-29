@@ -157,3 +157,23 @@ def test_fuente_sin_datos_y_forma():
     assert probabilidades_modelo(sin) == pytest.approx([0.5, 0.5])
     con = [{"horse_name": "A", "year_wins": 3, "year_starts": 5}, {"horse_name": "B"}]
     assert fuente_probabilidades(con) == "forma"
+
+
+def test_overround_y_combinaciones_5y6():
+    from src.analisis import combinaciones_5y6, overround
+
+    assert overround([2.0, 2.0]) == pytest.approx(1.0)
+    assert overround([2.0, 3.0, 6.0]) == pytest.approx(1.0)
+    assert overround([1.8, 2.2]) > 1.0
+    assert overround([2.0, None]) is None
+    assert combinaciones_5y6([{"combo_nombres": ["A", "B"]}, {"combo_nombres": ["C", "D", "E"]}]) == 6
+    assert combinaciones_5y6([]) == 0
+
+
+def test_parsear_cuotas_rapidas():
+    from src.analisis import parsear_cuotas_rapidas
+
+    assert parsear_cuotas_rapidas("3/2, 5/1, 4.5, -, evs") == [2.5, 6.0, 4.5, None, 2.0]
+    assert parsear_cuotas_rapidas("2.5 4.0 7-2") == [2.5, 4.0, 4.5]
+    assert parsear_cuotas_rapidas("1.0, 0.5, nada") == [None, None, None]
+    assert parsear_cuotas_rapidas("") == []

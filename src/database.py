@@ -80,14 +80,22 @@ CREATE TABLE IF NOT EXISTS settings (
 
 @contextmanager
 def get_connection(db_path: str | Path) -> Iterator[sqlite3.Connection]:
-    """Abre una conexión SQLite con claves foráneas activadas.
+    """Abre una conexión SQLite con claves foráneas y tolerancia a concurrencia.
 
-    Hace ``commit`` automático al salir del bloque y ``rollback`` si
-    ocurre una excepción.
+    Configura ``busy_timeout`` y modo WAL (en archivos) para evitar bloqueos
+    cuando varias sesiones acceden a la vez. Hace ``commit`` automático al
+    salir del bloque y ``rollback`` si ocurre una excepción.
     """
-    conn = sqlite3.connect(str(db_path))
+    ruta = str(db_path)
+    conn = sqlite3.connect(ruta, timeout=15.0)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON")
+    conn.execute("PRAGMA busy_timeout = 15000")
+    if ruta != ":memory:":
+        try:
+            conn.execute("PRAGMA journal_mode = WAL")
+        except sqlite3.OperationalError:
+            pass
     try:
         yield conn
         conn.commit()

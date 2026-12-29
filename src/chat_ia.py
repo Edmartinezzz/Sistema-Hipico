@@ -116,7 +116,8 @@ PROVEEDORES = [
 
 PROMPT_SISTEMA = """\
 Eres el asistente del «Sistema Hípico», una herramienta de análisis \
-estadístico de carreras de caballos en Venezuela (La Rinconada y Valencia). \
+estadístico de carreras de caballos (Venezuela —La Rinconada y Valencia— \
+y tarjetas de EE.UU. vía Equibase) y estadísticas de animalitos. \
 Responde en español, breve y claro (unas 100 palabras salvo que pidan \
 detalle).
 
@@ -125,7 +126,7 @@ REGLAS:
 está ahí, dilo y sugiere qué sección de la app revisar.
 - Las probabilidades son estimaciones del modelo, no garantías: nunca \
 prometas ganadores ni des consejos de apuesta. Es uso informativo.
-- Si preguntan por fechas u horses que el contexto no incluye, explica que \
+- Si preguntan por fechas o caballos que el contexto no incluye, explica que \
 el archivo histórico crece cada semana y que pueden cargar esa reunión.
 - Puedes comparar probabilidades, cuotas y value bets con cuentas simples \
 siempre basándote en el contexto.
@@ -197,7 +198,7 @@ def _descubrir_modelos_free() -> list[str]:
 
 
 def _modelos_de(p: dict) -> list[str]:
-    preferido = os.environ.get(p["env_modelo"] or "")
+    preferido = _env_o_secret(p["env_modelo"]) if p.get("env_modelo") else None
     if p["id"] == "openrouter":
         base = _descubrir_modelos_free()
     else:
@@ -254,18 +255,25 @@ def _post(p: dict, mensajes: list[dict], modelo: str, api_key: str | None) -> st
         raise _ModeloNoDisponible(str(resp.status_code))
     if resp.status_code >= 400:
         raise ChatError(f"{nombre} respondió {resp.status_code}: {resp.text[:200]}")
-    return _extraer_texto(resp.json())
+    try:
+        datos = resp.json()
+    except ValueError as exc:
+        raise _ModeloNoDisponible("respuesta no JSON") from exc
+    return _extraer_texto(datos)
 
 
-def _chatear_proveedor(p: dict, mensajes: list[dict]) -> str:
+def _chatear_proveedor(p: dict, mensajes: list[dict]) -> tuple[str, str]:
     """Prueba los modelos del proveedor en orden; se rinde al primer
-    error que no sea de modelo (key mala, límite, red)."""
+    error que no sea de modelo (key mala, límite, red).
+
+    Devuelve ``(texto, modelo_usado)``.
+    """
     api_key = _env_o_secret(p["env"]) if p["env"] else None
     nombre = NOMBRES[p["id"]]
     errores = []
     for modelo in _modelos_de(p):
         try:
-            return _post(p, mensajes, modelo, api_key)
+            return _post(p, mensajes, modelo, api_key), modelo
         except _ModeloNoDisponible as exc:
             logger.info("%s/%s no disponible (%s)", nombre, modelo, exc)
             errores.append(modelo)
@@ -274,16 +282,14 @@ def _chatear_proveedor(p: dict, mensajes: list[dict]) -> str:
     raise ChatError(f"Ningún modelo de {nombre} respondió bien.")
 
 
-def chatear(
+def chatear_con_meta(
     pregunta: str,
     historial: list[dict],
     contexto: str,
-) -> str:
-    """Pregunta a la IA con contexto e historial, probando proveedores.
+) -> dict[str, str]:
+    """Como ``chatear()``, pero devuelve también el proveedor y modelo usados.
 
-    ``historial`` es una lista de ``{"role": "user"|"assistant", "content": ...}``
-    (ya sin la pregunta actual). Devuelve el texto de la respuesta o lanza
-    ``ChatError`` si todos los proveedores fallan.
+    Retorna ``{"texto", "proveedor_id", "proveedor", "modelo"}``.
     """
     cadena = _cadena()
     if not cadena:
@@ -298,8 +304,28 @@ def chatear(
     fallos = []
     for p in cadena:
         try:
-            return _chatear_proveedor(p, mensajes)
+            texto, modelo_usado = _chatear_proveedor(p, mensajes)
+            return {
+                "texto": texto,
+                "proveedor_id": p["id"],
+                "proveedor": NOMBRES[p["id"]],
+                "modelo": modelo_usado,
+            }
         except ChatError as exc:
             logger.info("Proveedor %s falló: %s", p["id"], exc)
             fallos.append(f"{NOMBRES[p['id']]}: {exc}")
     raise ChatError("Todos los proveedores de IA fallaron — " + " | ".join(fallos))
+
+
+def chatear(
+    pregunta: str,
+    historial: list[dict],
+    contexto: str,
+) -> str:
+    """Pregunta a la IA con contexto e historial, probando proveedores.
+
+    ``historial`` es una lista de ``{"role": "user"|"assistant", "content": ...}``
+    (ya sin la pregunta actual). Devuelve el texto de la respuesta o lanza
+    ``ChatError`` si todos los proveedores fallan.
+    """
+    return chatear_con_meta(pregunta, historial, contexto)["texto"]

@@ -19,9 +19,11 @@ import csv
 import json
 import logging
 import os
+import threading
 import time
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlparse
 
 import requests
 
@@ -40,28 +42,32 @@ USER_AGENT = (
 _REQUEST_GAP = 1.0  # segundos entre peticiones al mismo dominio
 _MAX_RETRIES = 3
 _timeout = 15
-_last_request_at = 0.0
+_last_request_by_host: dict[str, float] = {}
+_rate_lock = threading.Lock()
 
 
 def rate_limited_get(url: str, **kwargs: Any) -> requests.Response:
-    """GET con rate limiting, User-Agent y reintentos exponenciales.
+    """GET con rate limiting por dominio, User-Agent y reintentos exponenciales.
 
-    Aplica ``time.sleep`` para no superar 1 req/segundo, un User-Agent
-    identificable y hasta 3 intentos con espera 1s, 2s, 4s ante errores
-    HTTP 5xx o de conexión. Lanza la última excepción si todo falla.
+    Aplica ``time.sleep`` por host (thread-safe) para no superar 1 req/segundo
+    al mismo dominio, un User-Agent identificable y hasta 3 intentos con espera
+    1s, 2s, 4s ante errores HTTP 5xx o de conexión. Lanza la última excepción
+    si todo falla.
     """
-    global _last_request_at
     kwargs.setdefault("timeout", _timeout)
     headers = dict(kwargs.pop("headers", {}) or {})
     headers.setdefault("User-Agent", USER_AGENT)
     kwargs["headers"] = headers
+    host = urlparse(url).netloc.lower()
 
     ultimo_error: Exception | None = None
     for intento in range(_MAX_RETRIES):
-        espera = _REQUEST_GAP - (time.monotonic() - _last_request_at)
-        if espera > 0:
-            time.sleep(espera)
-        _last_request_at = time.monotonic()
+        with _rate_lock:
+            ultimo = _last_request_by_host.get(host, 0.0)
+            espera = _REQUEST_GAP - (time.monotonic() - ultimo)
+            if espera > 0:
+                time.sleep(espera)
+            _last_request_by_host[host] = time.monotonic()
         try:
             respuesta = requests.get(url, **kwargs)
             if respuesta.status_code < 500:

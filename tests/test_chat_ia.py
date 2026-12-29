@@ -133,3 +133,25 @@ def test_modelos_openrouter_descubiertos(monkeypatch):
     assert modelos[:1] == ["openrouter/free"]
     assert "a/b:free" in modelos and "e/f:free" in modelos
     assert "c/d" not in modelos  # sin :free no entra
+
+
+def test_chatear_con_meta_y_respuesta_no_json(monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "g-key")
+    monkeypatch.setenv("GEMINI_MODEL", "modelo-custom")
+    llamadas = []
+
+    class RHtml:
+        status_code = 200
+
+        def json(self):
+            raise ValueError("html error")
+
+    def fake_post(url, headers, json, timeout):
+        llamadas.append(json["model"])
+        return RHtml() if json["model"] == "modelo-custom" else _resp_json("ok")
+
+    monkeypatch.setattr(chat_ia.requests, "post", fake_post)
+    res = chat_ia.chatear_con_meta("hola", [], "ctx")
+    assert res["texto"] == "ok"
+    assert res["proveedor_id"] == "gemini"
+    assert llamadas[0] == "modelo-custom" and res["modelo"] == "gemini-3.8-flash"

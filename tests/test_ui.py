@@ -77,3 +77,39 @@ def test_tiles_y_barra():
     assert 'class="tile"' in html and "Carreras" in html and "detalle" in html
     assert "m-top" in ui.barra_superior("Sistema Hípico", "sub <b>")
     assert "&lt;b&gt;" in ui.barra_superior("Sistema Hípico", "sub <b>")
+
+
+def test_formato_distancia_y_peso_usa():
+    assert ui.formato_distancia(1200) == "1200 m"
+    assert ui.formato_distancia("5 1/2 F") == "5 1/2 F"
+    assert ui.formato_distancia("1 M") == "1 M"
+    assert ui.formato_distancia(None) == ""
+    assert ui.formato_peso(55.0) == "55 kg"
+    assert ui.formato_peso(119.0, es_lbs=True) == "119 lbs"
+    html_usa = ui.horse_card(FILA, 1, 0.42, {"weight": 119.0, "weight_lbs": True})
+    assert "119 lbs" in html_usa and "119 kg" not in html_usa
+
+
+def test_domingo_card_y_nuevos_graficos():
+    pron = {
+        "numero": 2, "dist": "5 1/2 F", "estado": "por_correr",
+        "confianza": "Alta", "surface": "Dirt",
+        "top3": [dict(FILA, **{"Prob. top3": 0.82})],
+        "combo_5y6": {"cobertura": 0.68},
+        "combo_nombres": ["QUEEN <b>X</b>", "OTRO"],
+        "exactas": [{"1°": "A", "2°": "B", "Prob.": 0.21}],
+    }
+    html = ui.domingo_card(pron)
+    assert "dom-card alta" in html
+    assert "5 1/2 F" in html and "5 1/2 F m" not in html
+    assert "&lt;b&gt;" in html
+    assert "Exacta:" in html
+    assert ui.grafico_aportes([("Forma del año", 0.4), ("Puesto", -0.1)]).to_dict()
+    assert ui.grafico_aportes([]) is None
+    assert ui.grafico_animalitos([
+        {"numero": "5", "nombre": "León", "veces": 6, "sorteos": 80, "prob": 0.06, "prob_teorica": 0.026}
+    ]).to_dict()
+    assert ui.grafico_evolucion_lab([
+        {"Fecha": date(2026, 10, 10), "Carreras": 10, "Nuevo 1er": 3, "Actual 1er": 2},
+        {"Fecha": date(2026, 10, 17), "Carreras": 10, "Nuevo 1er": 4, "Actual 1er": 3},
+    ]).to_dict()

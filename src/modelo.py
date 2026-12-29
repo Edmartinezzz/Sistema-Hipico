@@ -172,6 +172,12 @@ class EstadisticasPersonas:
 # ------------------------------------------------------------ características
 
 
+# Límites de winsorización para evitar que un accidente/rodada (p. ej. 150
+# cuerpos o 45 s perdidos) distorsione la estandarización de toda la carrera.
+_MAX_SEGUNDOS_PERDIDOS = 12.0
+_MAX_CUERPOS_PERDIDOS = 25.0
+
+
 def caracteristicas(
     caballo: dict[str, Any], tamano: int, stats: EstadisticasPersonas | None
 ) -> dict[str, float | None]:
@@ -180,12 +186,19 @@ def caracteristicas(
     historial = [h for h in caballo.get("history") or [] if (_fecha(h.get("Fecha")) or fecha) < fecha]
     historial.sort(key=lambda h: h.get("Fecha") or "")
 
-    fuerza = form_strength(caballo.get("year_wins"), caballo.get("year_starts"), caballo.get("lengths_behind"))
+    cuerpos_acotados = [
+        min(max(c, 0.0), _MAX_CUERPOS_PERDIDOS)
+        for c in (caballo.get("lengths_behind") or [])
+        if c is not None
+    ]
+    fuerza = form_strength(
+        caballo.get("year_wins"), caballo.get("year_starts"), cuerpos_acotados
+    )
     perdidas = [
-        tiempo_a_segundos(h.get("Tiempo")) - tiempo_a_segundos(h.get("Tiempo ganador"))
+        min(max(t_cab - t_gan, 0.0), _MAX_SEGUNDOS_PERDIDOS)
         for h in historial
-        if tiempo_a_segundos(h.get("Tiempo")) is not None
-        and tiempo_a_segundos(h.get("Tiempo ganador")) is not None
+        if (t_cab := tiempo_a_segundos(h.get("Tiempo"))) is not None
+        and (t_gan := tiempo_a_segundos(h.get("Tiempo ganador"))) is not None
     ]
     llegadas = [h["Llegada"] for h in historial if h.get("Llegada")]
     distancias = [_num(h.get("Dist.")) for h in historial if _num(h.get("Dist."))]

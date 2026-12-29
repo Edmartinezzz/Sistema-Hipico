@@ -142,3 +142,14 @@ def test_aplica_ignora_historial_vacio():
 
     assert not Predictor.aplica(None, [{"horse_name": "USA", "history": []}])
     assert Predictor.aplica(None, [{"horse_name": "Debut", "history": [], "year_starts": 0}])
+
+
+def test_caracteristicas_acota_outliers_extremos():
+    c_normal = _caballo("Normal", llegadas=(2,), perdida=12.0)
+    c_extremo = _caballo("Rodada", llegadas=(2,), perdida=45.0)
+    c_normal["lengths_behind"] = [25.0]
+    c_extremo["lengths_behind"] = [150.0]
+    f1 = caracteristicas(c_normal, 10, None)
+    f2 = caracteristicas(c_extremo, 10, None)
+    assert f1["tiempo"] == pytest.approx(f2["tiempo"])
+    assert f1["forma"] == pytest.approx(f2["forma"])

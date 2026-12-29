@@ -55,6 +55,32 @@ def _clean(text: Any) -> str:
     return re.sub(r"\s+", " ", str(text).strip().lower().translate(_ACCENTS))
 
 
+def _coincide_alias(texto: str, aliases: tuple[str, ...]) -> bool:
+    """``True`` si el texto normalizado coincide con alguno de los alias."""
+    return any(
+        texto == alias
+        or texto.startswith(alias + " ")
+        or (len(alias) > 2 and alias in texto)
+        for alias in aliases
+    )
+
+
+def _detectar_fila(fila: list[str]) -> dict[str, int]:
+    """Mapea columnas reconocidas en una fila candidata a encabezado."""
+    candidatos: dict[str, int] = {}
+    for idx, celda in enumerate(fila):
+        texto = _clean(celda)
+        if not texto:
+            continue
+        for logico, aliases in _COLUMN_ALIASES.items():
+            if logico in candidatos:
+                continue
+            if _coincide_alias(texto, aliases):
+                candidatos[logico] = idx
+                break
+    return candidatos
+
+
 def detect_columns(table: list[list[str]]) -> dict[str, int]:
     """Mapea nombres de columna lógicos a índices de la tabla.
 
@@ -65,20 +91,7 @@ def detect_columns(table: list[list[str]]) -> dict[str, int]:
     """
     mejor: dict[str, int] = {}
     for fila in table[:3]:
-        candidatos: dict[str, int] = {}
-        for idx, celda in enumerate(fila):
-            texto = _clean(celda)
-            if not texto:
-                continue
-            for logico, aliases in _COLUMN_ALIASES.items():
-                if logico in candidatos:
-                    continue
-                for alias in aliases:
-                    if texto == alias or texto.startswith(alias + " ") or (
-                        len(alias) > 2 and alias in texto
-                    ):
-                        candidatos[logico] = idx
-                        break
+        candidatos = _detectar_fila(fila)
         if len(candidatos) > len(mejor):
             mejor = candidatos
     return mejor
@@ -220,12 +233,12 @@ def extract_races(pdf_path: str) -> list[dict]:
 
 
 def _fila_encabezado(tabla: list[list[str]], columnas: dict[str, int]) -> int:
-    """Índice de la primera fila de datos (tras el encabezado)."""
+    """Índice de la primera fila de datos (tras la fila elegida como encabezado)."""
+    mejor_idx = -1
+    mejor_n = 0
     for i, fila in enumerate(tabla[:3]):
-        limpia = {_clean(c) for c in fila if c}
-        aliases = {
-            a for aliases in _COLUMN_ALIASES.values() for a in aliases
-        }
-        if limpia & aliases:
-            return i + 1
-    return 0
+        n = len(_detectar_fila(fila))
+        if n > mejor_n:
+            mejor_n = n
+            mejor_idx = i
+    return mejor_idx + 1 if mejor_idx >= 0 else 0

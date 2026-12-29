@@ -82,19 +82,24 @@ En el celular abre el enlace y usa **"Añadir a pantalla de inicio"**
 para tenerla como una app. Si nadie la abre en varios días, la primera
 carga tarda un poco (la nube la "despierta").
 
-### Vista móvil
+### Vista móvil y vista laptop
 
 La app detecta sola si la abres desde un teléfono (por el User-Agent
-del navegador) y cambia a una vista hecha para el celular: sin barra
-lateral ni pestañas, con barra superior (Semana · PDF · Ajustes) y una
-navegación fija abajo (**Resumen · Domingo · Carrera · En vivo · Lab ·
-Chat**). Las
-tarjetas van a pantalla completa y las cuotas se escriben en campos
-apilados en vez de la tabla ancha del PC. Las tabletas y los PCs
-reciben la vista de escritorio.
+del navegador) y cambia a una vista pensada para una sola mano:
 
-Para forzar una vista concreta añade `?vista=movil` o `?vista=pc` al
-enlace (por ejemplo para probarla en el PC).
+- **En celulares**: barra de navegación inferior fija al alcance del
+  pulgar (**Inicio · Domingo · Carrera · Animalitos · Chat**), menú
+  lateral **☰** con las 9 secciones etiquetadas, cambio rápido de
+  reunión de la semana en 1 toque, controles **◀ Anterior / Siguiente ▶**
+  por carrera, pegado rápido de cuotas y botones táctiles amplios.
+- **En laptops y tabletas**: barra superior integrada (Semana · Reunión
+  · PDF · Vista), pestañas en cápsulas con iconos, filtros rápidos en
+  **Reunión** y **Domingo**, tarjetas en 2–3 columnas, panel lateral
+  fijo de gráfico y video en **Carrera**, y pegado rápido de cuotas.
+
+También puedes alternar entre **Vista Laptop** y **Vista Celular** en
+cualquier momento desde **⚙️ Vista** (laptop), **⚙️ Ajustes** (celular)
+o añadiendo `?vista=movil` / `?vista=pc` al enlace.
 
 ### Chat con IA (gratis, multi-proveedor)
 
@@ -208,8 +213,9 @@ modelo y el ganador real.
   forma reciente (gráfico), últimas actuaciones, traqueos y el video de
   cualquier actuación anterior.
 - Gráfico de probabilidad; si escribes las cuotas de **todos** los
-  caballos ("Escribir cuotas…"), compara modelo vs. mercado y marca los
-  value bets en dorado.
+  caballos ("Escribir cuotas…"), compara modelo vs. mercado, calcula el
+  margen de la casa (*overround*) y marca los value bets en azul
+  eléctrico.
 - **Video de la carrera**: se muestra si la web lo publica o si guardaste
   uno (enlace de YouTube/MP4/Facebook o archivo subido). Botón para
   buscar la carrera en YouTube. Puedes empezar la reproducción en un
@@ -234,23 +240,27 @@ reunión.
 
 **Modelo entrenado** (`src/modelo.py`, se usa si existe
 `data/modelo.json`): logit condicional, la generalización de Harville.
-Cada caballo tiene una fuerza `exp(w · x)` con 10 factores estandarizados
-dentro de su carrera: forma del año, segundos perdidos frente al ganador
-(tiempos en quintos), llegadas recientes, efectividad de jinete y de
+Cada caballo tiene una fuerza `exp(w · x)` con 14 factores
+estandarizados dentro de su carrera: forma del año (con acotación de
+outliers extremos), segundos perdidos frente al ganador (tiempos en
+quintos, acotados), llegadas recientes, efectividad de jinete y de
 entrenador (solo con fechas previas), distancia conocida, días de
-descanso, debutante, cambio de kilos y puesto de salida. Los pesos `w`
-se aprenden con los ganadores reales del archivo. La ficha de cada
-caballo explica qué factores lo favorecen o perjudican.
+descanso, debutante, cambio de kilos, puesto de salida, consistencia
+(≤3°), ritmo de campaña, forma en la distancia y forma en esa pista.
+Los pesos `w` se aprenden con los ganadores reales del archivo. La ficha
+de cada caballo incluye un gráfico de qué factores lo favorecen o
+perjudican.
 
 **Modelo de forma** (respaldo, y para PDFs): fuerza =
 `(victorias_año + 1) / (carreras_año + 2)` ×
 `exp(−0.1 × cuerpos_perdidos_promedio)`.
 
-**Resultados honestos (sep–nov 2026, 86 carreras evaluadas):** el 1er
-pick ganó 31% con el modelo entrenado, 28% con el de forma y 13% al
-azar; el ganador quedó entre los 3 primeros picks ~62% de las veces. Con
-tan pocas carreras la diferencia entre ambos modelos es pequeña y puede
-ser casualidad: se irá aclarando a medida que el archivo crezca.
+**Resultados honestos (sep–dic 2026, 21 reuniones archivadas, 180
+carreras evaluadas en walk-forward):** el 1er pick ganó ~32% con el
+modelo entrenado, ~26% con el de forma y ~12% al azar; el ganador quedó
+entre los 3 primeros picks ~66% de las veces (log-loss 1.900 vs. 1.973
+del modelo de forma). El archivo crece cada semana y las métricas se
+recalculan automáticamente.
 
 ## Estructura
 
@@ -259,21 +269,27 @@ src/
   pdf_extractor.py   # Módulo 1: PDF -> datos estructurados
   scraper.py         # Módulo 2: enriquecimiento web gratuito + caché
   harville_model.py  # Módulo 3: probabilidades Harville + value bets
-  database.py        # Módulo 4: capa SQLite (stdlib)
-  app.py             # Módulo 5: dashboard Streamlit
+  database.py        # Módulo 4: capa SQLite (stdlib, WAL)
+  app.py             # Módulo 5: dashboard Streamlit (PC + móvil)
   gaceta_web.py      # Módulo 6: gaceta semanal desde la web (sin PDF)
-  analisis.py        # Módulo 7: análisis por carrera (forma + cuotas)
+  analisis.py        # Módulo 7: análisis por carrera (forma, cuotas, 5y6)
   videos.py          # Módulo 8: videos de carreras y señal en vivo
   ui.py              # componentes visuales (tarjetas, mantillas, gráficos)
   archivo.py         # Módulo 9: archivo histórico propio (data/archivo)
   modelo.py          # Módulo 10: modelo entrenado (logit condicional)
   laboratorio.py     # Módulo 11: evaluación cronológica del modelo
   ocr_gaceta.py      # Módulo 12: cuotas ML desde gacetas escaneadas (OCR)
-scripts/archivar.py  # archiva reuniones nuevas y reentrena (--entrenar)
-.github/workflows/   # tarea semanal de archivo + tests en cada PR
-.streamlit/config.toml  # tema visual (oscuro verde y dorado)
+  hipodromos_usa.py  # Tarjetas oficiales de EE.UU. y Canadá (Equibase)
+  animalitos.py      # Historial y estadísticas de animalitos de Venezuela
+  chat_ia.py         # Chat IA gratuito multi-proveedor con failover
+  telegram.py        # Envío opcional del pronóstico por Telegram
+scripts/archivar.py             # archiva reuniones nuevas y reentrena (--entrenar)
+scripts/archivar_animalitos.py  # archiva sorteos diarios de animalitos
+scripts/registrar_predicciones.py  # seguimiento honesto diario de animalitos
+.github/workflows/   # tareas automáticas (hípico, animalitos) + tests en PR
+.streamlit/config.toml  # tema visual (oscuro azul eléctrico, blanco y negro)
 tests/               # suite pytest (PDFs sintéticos con reportlab)
-data/                # datos locales; archivo/, modelo.json y laboratorio.json sí van a git
+data/                # datos locales; archivo/, animalitos/, modelo.json y laboratorio.json van a git
 docs/fuentes_datos.md  # documentación de fuentes gratuitas
 ```
 
