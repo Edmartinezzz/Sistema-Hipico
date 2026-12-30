@@ -199,10 +199,11 @@ def _init_db_una_vez(ruta: str) -> bool:
 
 
 def _inyectar_css() -> None:
-    """CSS del tema + fondo degradado azul-negro + manifest PWA."""
+    """CSS Dark Tech Keynote × Sports Telestrator + tipografías + manifest PWA."""
     _html(
-        '<link rel="manifest" href="app/static/manifest.json">'
-        '<meta name="theme-color" content="#060A12">'
+        ui.FONTS_HTML
+        + '<link rel="manifest" href="app/static/manifest.json">'
+        '<meta name="theme-color" content="#05080F">'
         '<meta name="mobile-web-app-capable" content="yes">'
         '<meta name="apple-mobile-web-app-capable" content="yes">'
         '<meta name="apple-mobile-web-app-title" content="Hípico">'
@@ -210,9 +211,12 @@ def _inyectar_css() -> None:
     )
     _html(ui.CSS + (
         "<style>.stApp{background:"
-        "radial-gradient(1100px 550px at 80% -10%, rgba(22,104,196,.35), transparent 55%),"
-        "linear-gradient(165deg, #060A12 0%, #0A1220 60%, #0A1A2E 100%)"
-        " !important;}</style>"
+        "radial-gradient(960px 460px at 78% -8%, rgba(59,157,255,.18), transparent 60%),"
+        "radial-gradient(720px 380px at 14% 8%, rgba(16,185,129,.06), transparent 55%),"
+        "linear-gradient(rgba(255,255,255,.024) 1px, transparent 1px),"
+        "linear-gradient(90deg, rgba(255,255,255,.024) 1px, transparent 1px),"
+        "linear-gradient(180deg, #05080F 0%, #070C17 55%, #05080F 100%) !important;"
+        "background-size: auto, auto, 48px 48px, 48px 48px, auto !important;}</style>"
     ))
 
 
@@ -262,7 +266,7 @@ def _tabla(filas: list[dict]) -> None:
     formato = {k: v for k, v in FORMATO.items() if k in df.columns}
 
     def resaltar(fila: pd.Series) -> list[str]:
-        color = "background-color: rgba(59,155,255,.22)" if fila.get("Value bet") else ""
+        color = "background-color: rgba(16,185,129,.18)" if fila.get("Value bet") else ""
         return [color] * len(fila)
 
     st.dataframe(df.style.apply(resaltar, axis=1).format(formato, na_rep="-"), hide_index=True)
@@ -1019,7 +1023,7 @@ def _encabezado_carrera(numero: int, caballos: list[dict], estado: str | None) -
         chips.append(ui.chip(str(c0["post_time"]), "por_correr"))
     chips.append(ui.chip(f"{len(caballos)} inscritos", "info"))
     _html(
-        f'<h2 style="font-family:Georgia,serif;margin:.2rem 0">'
+        f'<h2 style="font-family:var(--display);font-weight:800;letter-spacing:-.025em;margin:.2rem 0">'
         f'Carrera {escape(str(numero))}</h2>{"".join(chips)}'
     )
     if c0.get("race_name"):
@@ -1195,7 +1199,7 @@ def _tab_carrera(umbral: float) -> None:
 
 
 def _tab_en_vivo() -> None:
-    _html('<h2 style="font-family:Georgia,serif;margin:.2rem 0">'
+    _html('<h2 style="font-family:var(--display);font-weight:800;letter-spacing:-.025em;margin:.2rem 0">'
           '<span class="live-dot"></span>En vivo</h2>')
 
     registros = st.session_state.get("registros")

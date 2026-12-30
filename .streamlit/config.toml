@@ -1,18 +1,19 @@
-# Tema visual del Sistema Hípico: azul/blanco/negro estilo app Android.
-# Para un tema claro cambia base = "light" y ajusta los colores.
+# Tema visual del Sistema Hípico: Dark Tech Keynote × Sports Telestrator.
+# Escala de 3 superficies oscuras frías + acento azul eléctrico y tipografía precisa.
 
 [theme]
 base = "dark"
 primaryColor = "#3B9DFF"
-backgroundColor = "#060A12"
-secondaryBackgroundColor = "#0E1626"
-textColor = "#F2F6FC"
+backgroundColor = "#05080F"
+secondaryBackgroundColor = "#0B111E"
+textColor = "#F3F7FD"
 linkColor = "#7CC4FF"
-borderColor = "#1E2C47"
+borderColor = "#1A253A"
 showWidgetBorder = true
 baseRadius = "0.75rem"
+font = "sans serif"
 headingFont = "sans serif"
-chartCategoricalColors = ["#3B9DFF", "#7CC4FF", "#F2F6FC", "#5A6E90", "#E5484D"]
+chartCategoricalColors = ["#3B9DFF", "#34D399", "#F59E0B", "#9BB0CC", "#F43F5E"]
 
 [browser]
 gatherUsageStats = false
