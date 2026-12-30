@@ -72,7 +72,7 @@ CSS = """
   --snap: cubic-bezier(.22, 1, .36, 1);
 }
 html, body, [class*="css"] {font-family: var(--sans);}
-.block-container {padding-top: .95rem; padding-bottom: 2.6rem; max-width: 1240px;}
+.block-container {padding-top: 3.1rem; padding-bottom: 2.6rem; max-width: 1240px;}
 button:focus-visible, input:focus-visible, select:focus-visible {
   outline: 2px solid var(--azul) !important; outline-offset: 2px !important;
 }
@@ -404,7 +404,8 @@ div[data-baseweb="tab-list"] button[data-baseweb="tab"]:nth-of-type(8) p::before
 div[data-testid="stMetric"] {
   background: linear-gradient(180deg, rgba(17,26,45,.82), rgba(11,17,30,.98));
   border: 1px solid var(--borde) !important; box-shadow: var(--brillo-top);
-  border-radius: .95rem; animation: entrada .26s var(--snap) both;
+  border-radius: .95rem; padding: .82rem 1rem !important;
+  animation: entrada .26s var(--snap) both;
 }
 div[data-testid="stMetricLabel"] p {
   font-family: var(--mono) !important; font-size: .7rem !important;
